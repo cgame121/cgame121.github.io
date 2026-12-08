@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23f7931a%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-size%3D%2238%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23f7931a%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-size%3D%2238%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#f7931a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>คำนวณกำไร Bitcoin (Bitkub) เรียลไทม์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e6e8ec;--soft:#f8f9fb;--acc:#f7931a;--accSoft:rgba(247,147,26,.12);--up:#059669;--upSoft:rgba(5,150,105,.1);--down:#dc2626;--downSoft:rgba(220,38,38,.1);--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#141821;--text:#e8eaf0;--muted:#8b93a5;--line:#232836;--soft:#1a1f2a;--up:#10b981;--upSoft:rgba(16,185,129,.14);--down:#f87171;--downSoft:rgba(248,113,113,.14);--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter","IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.num,#price,#rPnl,#rPct,.stat .v,input{font-variant-numeric:tabular-nums}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 12px calc(16px + env(safe-area-inset-left,0px))}
+
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+.brand h1{margin:0;font-size:1rem;font-weight:600;line-height:1.2}
+.brand .sub{font-size:.75rem}
+
+.price{display:inline-block;font-size:clamp(1.35rem,5vw,1.75rem);font-weight:700;letter-spacing:-.01em;line-height:1.1}
+
+
+/* Layout */
+.wrap{max-width:1040px;margin:0 auto;padding:20px calc(16px + env(safe-area-inset-right,0px)) 0 calc(16px + env(safe-area-inset-left,0px));display:grid;gap:16px}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+@media (min-width:880px){.wrap{grid-template-columns:minmax(0,1fr) 320px;gap:20px}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);animation:rise .45s ease both}
+.col .card:nth-child(2){animation-delay:.06s}.col .card:nth-child(3){animation-delay:.12s}
+h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:0 0 14px}
+.sub{color:var(--muted);font-size:.82rem}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:6px;flex:none}
+.dot.live{background:var(--up);animation:pulse 1.8s infinite}
+
+/* Summary */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.heroRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+#rPnl{font-size:clamp(1.7rem,6.5vw,2.25rem);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.badge{font-size:.9rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.badge.up{background:var(--upSoft)}.badge.down{background:var(--downSoft)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.stat .v{font-weight:600;font-size:1rem;margin-top:2px}
+
+/* Lots */
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.secHead h2{margin:0}
+#lotCount{text-transform:none;letter-spacing:0;font-weight:500}
+.collapse{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease,opacity .3s;margin-top:12px}
+.collapse>.inner{overflow:hidden;min-height:0}
+.collapse.closed{grid-template-rows:0fr;opacity:0;margin-top:0}
+.lot{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;animation:slideIn .3s ease both}
+.lot.out{transition:opacity .2s,transform .2s;opacity:0;transform:translateX(10px)}
+.lotHead{display:flex;align-items:center;gap:8px}
+.lotHead b{font-size:.85rem;font-weight:600}
+.pnlSmall{flex:1;text-align:right;font-size:.85rem;font-weight:600}
+
+/* Forms */
+label{display:block;font-size:.78rem;font-weight:500;margin:10px 0 6px;color:var(--muted)}
+input,select{width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.side .row{flex-direction:column;gap:0}
+@media (max-width:480px){.lot .row{flex-direction:column;gap:0}}
+
+/* Buttons */
+button{font:inherit;font-size:.9rem;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;touch-action:manipulation;transition:transform .15s,background .2s,border-color .2s}
+button:hover{background:var(--soft)}button:active{transform:scale(.97)}
+.add{width:100%;border:1px dashed var(--acc);color:var(--acc);background:transparent;font-weight:600}
+.add:hover{background:var(--accSoft)}
+.del{min-width:36px;min-height:36px;padding:0;border:0;background:transparent;color:var(--muted)}
+.del:hover{color:var(--down);background:var(--downSoft)}
+.toggle{min-height:34px;padding:4px 12px;font-size:.8rem}
+.actions{display:grid;gap:8px}
+.actions button{width:100%;display:flex;align-items:center;gap:10px;text-align:left}
+.ic{width:18px;height:18px;flex:none;color:var(--muted);transition:color .2s}
+.actions button:hover .ic{color:var(--acc)}
+.danger .ic,.danger:hover .ic{color:var(--down)}
+.danger{color:var(--down)}.danger:hover{background:var(--downSoft)}
+.savedLine{margin-top:12px;font-size:.75rem}
+.foot{max-width:1040px;margin:20px auto 0;padding:0 16px;text-align:center;font-size:.75rem;color:var(--muted)}
+
+.up{color:var(--up)}.down{color:var(--down)}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@keyframes flashUp{0%{color:var(--up)}100%{color:var(--text)}}
+@keyframes flashDown{0%{color:var(--down)}100%{color:var(--text)}}
+@keyframes bump{0%{transform:scale(1.05)}100%{transform:none}}
+.price.fu{animation:flashUp .8s ease}.price.fd{animation:flashDown .8s ease}
+.big.bump{display:inline-block;animation:bump .35s ease}
+@media (hover:none){button:hover{background:var(--card)}.add:hover{background:transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+
+
+.lotHead .live{font-size:.72rem;color:var(--muted);font-weight:400}
+.topIn{max-width:1040px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pill{display:inline-flex;align-items:center;font-size:.72rem;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.quoteRow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.priceLine{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chg{font-size:.82rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);font-variant-numeric:tabular-nums}
+.chg.up{background:var(--upSoft)}.chg.down{background:var(--downSoft)}
+.mkt{display:grid;grid-template-columns:repeat(3,auto);gap:4px 24px;font-variant-numeric:tabular-nums}
+.mkt div{display:flex;flex-direction:column}
+.mkt .sub{font-size:.7rem}.mkt b{font-size:.85rem;font-weight:600}
+@media (max-width:600px){
+  .brand .sub{display:none}
+  .quoteRow{flex-direction:column;align-items:stretch;gap:10px}
+  .mkt{grid-template-columns:repeat(3,1fr);gap:8px}
+}
+.hero{display:block}
+.cv{margin-top:16px}
+.cvBar{height:8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.cvFill{height:100%;width:0;border-radius:999px;background:var(--muted);transition:width .4s ease,background .3s}
+.cvFill.up{background:var(--up)}.cvFill.down{background:var(--down)}
+.cvLbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cvLbl b{color:var(--text);font-weight:600;margin-left:4px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+@media (max-width:640px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topIn">
+    <div class="bar">
+      <div class="brand"><div class="logo">₿</div><div><h1>BTC Profit Tracker</h1><div class="sub">อ้างอิงราคา Bitkub · THB</div></div></div>
+      <div class="pill"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span></div>
+    </div>
+    <div class="quoteRow">
+      <div class="quote">
+        <div class="sub">ราคา BTC ล่าสุด</div>
+        <div class="priceLine"><span class="price" id="price">กำลังโหลด…</span><span class="chg" id="mChg">–</span></div>
+      </div>
+      <div class="mkt">
+        <div><span class="sub">สูงสุด 24 ชม.</span><b id="mHigh">–</b></div>
+        <div><span class="sub">ต่ำสุด 24 ชม.</span><b id="mLow">–</b></div>
+        <div><span class="sub">อัปเดต</span><b id="mAgo">–</b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="col">
+    <section class="card">
+      <h2>สรุปพอร์ต</h2>
+      <div class="hero">
+        <div class="sub">กำไร / ขาดทุนสุทธิ</div>
+        <div class="heroRow"><span class="big" id="rPnl">–</span><span class="big badge" id="rPct">–</span></div>
+        <div class="cv">
+          <div class="cvBar"><div class="cvFill" id="cvFill"></div></div>
+          <div class="cvLbl"><span>ต้นทุน <b id="rCost">–</b></span><span>มูลค่าปัจจุบัน <b id="rVal">–</b></span></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="stat"><div class="sub">BTC ที่ถือ</div><div class="v" id="rBtc">–</div></div>
+        <div class="stat"><div class="sub">ราคาเฉลี่ยที่ซื้อ</div><div class="v" id="rAvg">–</div></div>
+        <div class="stat"><div class="sub">ราคาคุ้มทุน</div><div class="v" id="rBe">–</div></div>
+        <div class="stat"><div class="sub">ห่างจากคุ้มทุน</div><div class="v" id="rDist">–</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="secHead"><h2>รายการซื้อ <span id="lotCount"></span></h2><button id="toggle" class="toggle">ซ่อน ▴</button></div>
+      <div class="collapse" id="lotBox"><div class="inner">
+        <div id="lots"></div>
+        <button class="add" id="add">+ เพิ่มรายการซื้อ</button>
+      </div></div>
+    </section>
+  </main>
+
+  <aside class="col side">
+    <section class="card">
+      <h2>ตั้งค่า</h2>
+      <div class="row">
+        <div><label>รูปแบบการกรอก</label>
+          <select id="mode"><option value="money">จำนวนเงินที่ลงทุน (บาท)</option><option value="btc">จำนวน BTC</option></select></div>
+        <div><label>ค่าธรรมเนียมรวม (%)</label><input id="fee" type="number" inputmode="decimal" value="0.5"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ข้อมูล</h2>
+      <div class="actions">
+        <button id="exp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>เซฟเป็นไฟล์</span></button>
+        <button id="imp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6"/><path d="m9 14 3-3 3 3"/></svg><span>เปิดไฟล์</span></button>
+        <button id="clear" class="danger"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg><span>ล้างข้อมูล</span></button>
+      </div>
+      <div class="sub savedLine" id="saved"></div>
+      <input type="file" id="file" accept=".json,application/json" style="display:none">
+    </section>
+  </aside>
+</div>
+<div class="foot">ข้อมูลราคาจาก Bitkub · ใช้เพื่อประกอบการตัดสินใจเท่านั้น</div>
+<script>
+let thb=0, last=0, n=0;
+const $=id=>document.getElementById(id);
+const fmt=x=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:2}).format(x);
+
+function addLot(b='',a=''){
+  n++;
+  const d=document.createElement('div');d.className='lot';
+  d.innerHTML=`<div class="lotHead"><b>ไม้ที่ <span class="no"></span></b><span class="pnlSmall"></span><button class="del" title="ลบ">✕</button></div>
+  <div class="row"><div><label>ราคาที่ซื้อ (บาท/BTC)</label><input class="buy" type="number" inputmode="decimal"></div>
+  <div><label class="amtL"></label><input class="amt" type="number" inputmode="decimal"></div></div>`;
+  d.querySelector('.del').onclick=()=>{d.classList.add('out');setTimeout(()=>{d.remove();relabel();force();},200);};
+  d.querySelectorAll('input').forEach(i=>i.addEventListener('input',force));
+  d.querySelector('.buy').value=b;d.querySelector('.amt').value=a;
+  $('lots').appendChild(d);relabel();
+}
+function relabel(){
+  $('lotCount').textContent='('+document.querySelectorAll('.lot').length+' ไม้)';
+  const m=$('mode').value==='money'?'เงินที่ลงทุน (บาท)':'จำนวน BTC';
+  [...document.querySelectorAll('.lot')].forEach((l,i)=>{l.querySelector('.no').textContent=i+1;l.querySelector('.amtL').textContent=m;});
+}
+function force(){last=0;render();save();}
+const KEY='btc-calc-bitkub';
+function save(){
+  try{
+    const lots=[...document.querySelectorAll('.lot')].map(l=>[l.querySelector('.buy').value,l.querySelector('.amt').value]);
+    localStorage.setItem(KEY,JSON.stringify({mode:$('mode').value,fee:$('fee').value,lots}));
+    $('saved').textContent='บันทึกอัตโนมัติแล้ว · '+new Date().toLocaleTimeString('th-TH');
+  }catch(e){$('saved').textContent='บันทึกไม่ได้ในเบราว์เซอร์นี้';}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&d.lots&&d.lots.length){$('mode').value=d.mode;$('fee').value=d.fee;d.lots.forEach(x=>addLot(x[0],x[1]));$('saved').textContent='โหลดข้อมูลที่บันทึกไว้แล้ว';return true;}
+  }catch(e){}
+  return false;
+}
+function getData(){
+  return {app:'btc-calc-bitkub',version:1,savedAt:new Date().toISOString(),mode:$('mode').value,fee:$('fee').value,
+    lots:[...document.querySelectorAll('.lot')].map(l=>[l.querySelector('.buy').value,l.querySelector('.amt').value])};
+}
+function exportFile(){
+  const blob=new Blob([JSON.stringify(getData(),null,2)],{type:'application/json'});
+  const d=new Date(),p=x=>String(x).padStart(2,'0');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`btc-bitkub-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('saved').textContent='เซฟเป็นไฟล์แล้ว';
+}
+function importFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.lots))throw 0;
+      if(!window.confirm('โหลดไฟล์นี้แทนข้อมูลปัจจุบันใช่ไหม?'))return;
+      $('mode').value=d.mode==='btc'?'btc':'money';$('fee').value=d.fee??0.5;
+      $('lots').innerHTML='';d.lots.forEach(x=>addLot(x[0],x[1]));if(!d.lots.length)addLot();
+      force();$('saved').textContent='โหลดจากไฟล์แล้ว';
+    }catch(e){window.alert('ไฟล์ไม่ถูกต้อง');}
+  };
+  r.readAsText(file);
+}
+function clearAll(){
+  if(!window.confirm('ลบข้อมูลทั้งหมดใช่ไหม?'))return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  $('lots').innerHTML='';addLot();addLot();force();
+}
+
+let lastTick=0;
+function setMkt(d){
+  const ch=parseFloat(d.percentChange), hi=parseFloat(d.high24hr), lo=parseFloat(d.low24hr);
+  if(!isNaN(ch)){const e=$('mChg');e.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';e.className='chg '+(ch>=0?'up':'down');}
+  if(hi>0)$('mHigh').textContent=fmt(hi);
+  if(lo>0)$('mLow').textContent=fmt(lo);
+}
+function setPrice(p){
+  lastTick=Date.now();
+  if(!(p>0))return;
+  if(thb&&p!==thb){const el=$('price');el.classList.remove('fu','fd');void el.offsetWidth;el.classList.add(p>thb?'fu':'fd');}
+  thb=p;render();
+}
+async function poll(){
+  try{const r=await fetch('https://api.bitkub.com/api/market/ticker?sym=THB_BTC');const j=await r.json();setMkt(j.THB_BTC);setPrice(parseFloat(j.THB_BTC.last));}catch(e){}
+}
+function connect(){
+  const ws=new WebSocket('wss://api.bitkub.com/websocket-api/market.ticker.thb_btc');
+  ws.onopen=()=>{$('dot').classList.add('live');$('status').textContent='Live';};
+  ws.onmessage=e=>{try{const d=JSON.parse(e.data);setMkt(d);setPrice(parseFloat(d.last));}catch(_){}};
+  ws.onclose=()=>{$('dot').classList.remove('live');$('status').textContent='กำลังต่อใหม่…';setTimeout(connect,3000);};
+}
+
+let lastSign=null;
+function setPnl(el,pnl,txt){
+  if(el.id==='rPnl'){const sg=pnl>=0;if(lastSign!==null&&sg!==lastSign){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}lastSign=sg;}el.classList.remove('up','down');el.classList.add(pnl>=0?'up':'down');el.textContent=txt;}
+function render(){
+  const now=Date.now(); if(now-last<100) return; last=now;
+  if(!thb) return;
+  $('price').textContent=fmt(thb);document.title=fmt(thb)+' · BTC Profit Tracker';
+  const fee=(parseFloat($('fee').value)||0)/100, money=$('mode').value==='money';
+  let tb=0, tc=0;
+  document.querySelectorAll('.lot').forEach(l=>{
+    const buy=parseFloat(l.querySelector('.buy').value), amt=parseFloat(l.querySelector('.amt').value), s=l.querySelector('.pnlSmall');
+    if(!(buy>0&&amt>0)){s.textContent='';return;}
+    const b=money?amt/buy:amt, c=b*buy, p=b*thb*(1-fee)-c;
+    tb+=b; tc+=c;
+    setPnl(s,p,(p>=0?'+':'')+fmt(p)+' ('+(p/c*100).toFixed(2)+'%)');
+  });
+  if(!tb){$('cvFill').style.width='0';['rBtc','rCost','rAvg','rVal','rPnl','rPct','rBe','rDist'].forEach(i=>$(i).textContent='–');return;}
+  const val=tb*thb*(1-fee), pnl=val-tc;
+  $('rBtc').textContent=tb.toFixed(8)+' BTC';
+  $('rCost').textContent=fmt(tc);
+  $('rAvg').textContent=fmt(tc/tb);
+  $('rVal').textContent=fmt(val);
+  const be=(tc/tb)/(1-fee), dist=(thb/be-1)*100;
+  $('rBe').textContent=fmt(be);
+  const dE=$('rDist');dE.textContent=(dist>=0?'+':'')+dist.toFixed(2)+'%';dE.className='v '+(dist>=0?'up':'down');
+  const cf=$('cvFill');cf.style.width=Math.min(100,val/Math.max(val,tc)*100)+'%';cf.className='cvFill '+(pnl>=0?'up':'down');
+  setPnl($('rPnl'),pnl,(pnl>=0?'+':'')+fmt(pnl));
+  setPnl($('rPct'),pnl,(pnl>=0?'+':'')+(pnl/tc*100).toFixed(2)+'%');
+}
+$('add').onclick=()=>{addLot();save();};
+$('clear').onclick=clearAll;
+function setHidden(h){
+  $('lotBox').classList.toggle('closed',h);
+  $('toggle').textContent=h?'แสดง ▾':'ซ่อน ▴';
+  try{localStorage.setItem(KEY+'-hide',h?'1':'0');}catch(e){}
+}
+$('toggle').onclick=()=>setHidden(!$('lotBox').classList.contains('closed'));
+try{if(localStorage.getItem(KEY+'-hide')==='1')setHidden(true);}catch(e){}
+$('exp').onclick=exportFile;
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value='';};
+$('mode').onchange=()=>{relabel();force();};
+$('fee').addEventListener('input',force);
+if(!load()){addLot(); addLot();}
+poll(); setInterval(poll,3000); connect();
+setInterval(()=>{
+  if(!lastTick){return;}
+  const sec=Math.floor((Date.now()-lastTick)/1000), e=$('mAgo');
+  e.textContent=sec<1?'เมื่อกี้':sec<60?sec+' วินาทีที่แล้ว':Math.floor(sec/60)+' นาทีที่แล้ว';
+  e.className=sec>30?'down':'';
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();last=0;render();}});
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=JSON.parse(e.newValue);$('mode').value=d.mode;$('fee').value=d.fee;$('lots').innerHTML='';d.lots.forEach(x=>addLot(x[0],x[1]));last=0;render();$('saved').textContent='ซิงก์จากแท็บอื่นแล้ว';}catch(_){}}});
+</script>
+</body>
+</html>
